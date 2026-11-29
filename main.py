@@ -295,6 +295,16 @@ def classify(t, v):
         med_all = median(cv)
         peaks = [i for i in range(nc)
                  if cv[i] >= med_all + math.log(1.5) and i >= 3 and i <= nc - 4]
+        # keep the scan bounded on very long series: a spike's peak readings
+        # are the highest, so take the 200 highest, skipping near-duplicates
+        peaks.sort(key=lambda i: cv[i], reverse=True)
+        taken = []
+        for i in peaks:
+            if all(abs(i - j) > 15 for j in taken):
+                taken.append(i)
+            if len(taken) >= 200:
+                break
+        peaks = taken
         best_sp = None
         for p in peaks:
             for L in (3, 5, 8, 12, 20):
